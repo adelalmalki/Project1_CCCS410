@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <link href="https://fonts.googleapis.com/css?family=Inter&display=swap" rel="stylesheet" />
+  <link href="{{ url_for('static', filename='results.css') }}" rel="stylesheet" />
+  <title>Academic Forecast - Prediction Results</title>
+  <style>
+    .clickable { cursor: pointer; }
+    .clickable:hover { opacity: 0.85; }
+  </style>
+</head>
+<body>
+<div class="v3_157">
+  <div class="v3_194">
+    <div class="v3_195">
+      <div class="v3_196">
+        <span class="v3_197">Workspace</span>
+        <div class="v3_198"><div class="v3_199"></div></div>
+        <span class="v3_200">Prediction Results</span>
+      </div>
+      <div class="v3_201">
+        <div class="v3_202"><div class="v3_203"></div></div>
+        <span class="v3_204">Live AI Model</span>
+      </div>
+    </div>
+
+    <div class="v3_205">
+      <div class="v3_206">
+        <div class="v3_657">
+          <span class="v3_658">ACADEMIC FORECAST</span>
+          <span class="v3_659">Prediction Results</span>
+          <span class="v3_660">Review {{ model_label }} grade estimates for nine Computing courses.</span>
+        </div>
+        <!-- زر الرجوع لتعديل الدرجات -->
+        <div class="v3_661 clickable" onclick="window.location.href='/'">
+          <div class="v3_662"><div class="v3_663"></div></div>
+          <span class="v3_664">Edit input grades</span>
+        </div>
+      </div>
+
+      <div class="v3_207">
+        <!-- الضغط هنا يبدّل بين Random Forest و MLP مباشرة -->
+        <div class="v3_665 clickable" title="Click to switch between Random Forest and MLP"
+             onclick="window.location.href='/results?student_id={{ student_id }}&elpr_101={{ elpr_101 }}&elpr_102={{ elpr_102 }}&model={{ other_model }}'">
+          <div class="v3_666"><div class="v3_667"><div class="v3_668"></div></div></div>
+          <div class="v3_669">
+            <span class="v3_670">MODEL (SWITCH ⇄)</span>
+            <span class="v3_671">{{ model_label }}</span>
+          </div>
+        </div>
+        <div class="v3_672"></div>
+        <div class="v3_673">
+          <span class="v3_674">Student ID</span>
+          <span class="v3_675">{{ student_id }}</span>
+        </div>
+        <div class="v3_676"></div>
+        <div class="v3_677">
+          <span class="v3_678">ELPR_101 input</span>
+          <span class="v3_679">{{ elpr_101 }}%</span>
+        </div>
+        <div class="v3_680"></div>
+        <div class="v3_681">
+          <span class="v3_682">ELPR_102 input</span>
+          <span class="v3_683">{{ elpr_102 }}%</span>
+        </div>
+      </div>
+
+      <div class="v3_208">
+        <div class="v3_684">
+          <div class="v3_685">
+            <div class="v3_686">
+              <span class="v3_687">Predicted course grades</span>
+              <span class="v3_688">Computing Courses · {{ model_label }} estimates</span>
+            </div>
+            <div class="v3_689"><span class="v3_690">9 courses</span></div>
+          </div>
+          <div class="v3_691">
+            <span class="v3_692">Course code</span>
+            <span class="v3_693">Course name</span>
+            <span class="v3_694">Predicted grade</span>
+            <span class="v3_695">Grade scale (0–100%)</span>
+          </div>
+          <div class="v3_696"></div>
+
+          <div class="v3_697">
+            <span class="v3_698">{{ predictions[0].code }}</span>
+            <span class="v3_699">{{ predictions[0].name }}</span>
+            <span class="v3_700">{{ predictions[0].grade }}%</span>
+            <div class="v3_701"><div class="v3_702" style="width: {{ predictions[0].grade }}% !important;"></div></div>
+          </div>
+          <div class="v3_703"></div>
+
+          <div class="v3_704">
+            <span class="v3_705">{{ predictions[1].code }}</span>
+            <span class="v3_706">{{ predictions[1].name }}</span>
+            <span class="v3_707">{{ predictions[1].grade }}%</span>
+            <div class="v3_708"><div class="v3_709" style="width: {{ predictions[1].grade }}% !important;"></div></div>
+          </div>
+          <div class="v3_710"></div>
+
+          <div class="v3_711">
+            <span class="v3_712">{{ predictions[2].code }}</span>
+            <span class="v3_713">{{ predictions[2].name }}</span>
+            <span class="v3_714">{{ predictions[2].grade }}%</span>
+            <div class="v3_715"><div class="v3_716" style="width: {{ predictions[2].grade }}% !important;"></div></div>
+          </div>
+          <div class="v3_717"></div>
+
+          <div class="v3_718">
+            <span class="v3_719">{{ predictions[3].code }}</span>
+            <span class="v3_720">{{ predictions[3].name }}</span>
+            <span class="v3_721">{{ predictions[3].grade }}%</span>
+            <div class="v3_722"><div class="v3_723" style="width: {{ predictions[3].grade }}% !important;"></div></div>
+          </div>
+          <div class="v3_724"></div>
+
+          <div class="v3_725">
+            <span class="v3_726">{{ predictions[4].code }}</span>
+            <span class="v3_727">{{ predictions[4].name }}</span>
+            <span class="v3_728">{{ predictions[4].grade }}%</span>
+            <div class="v3_729"><div class="v3_730" style="width: {{ predictions[4].grade }}% !important;"></div></div>
+          </div>
+          <div class="v3_731"></div>
+
+          <div class="v3_732">
+            <span class="v3_733">{{ predictions[5].code }}</span>
+            <span class="v3_734">{{ predictions[5].name }}</span>
+            <span class="v3_735">{{ predictions[5].grade }}%</span>
+            <div class="v3_736"><div class="v3_737" style="width: {{ predictions[5].grade }}% !important;"></div></div>
+          </div>
+          <div class="v3_738"></div>
+
+          <div class="v3_739">
+            <span class="v3_740">{{ predictions[6].code }}</span>
+            <span class="v3_741">{{ predictions[6].name }}</span>
+            <span class="v3_742">{{ predictions[6].grade }}%</span>
+            <div class="v3_743"><div class="v3_744" style="width: {{ predictions[6].grade }}% !important;"></div></div>
+          </div>
+          <div class="v3_745"></div>
+
+          <div class="v3_746">
+            <span class="v3_747">{{ predictions[7].code }}</span>
+            <span class="v3_748">{{ predictions[7].name }}</span>
+            <span class="v3_749">{{ predictions[7].grade }}%</span>
+            <div class="v3_750"><div class="v3_751" style="width: {{ predictions[7].grade }}% !important;"></div></div>
+          </div>
+          <div class="v3_752"></div>
+
+          <div class="v3_753">
+            <span class="v3_754">{{ predictions[8].code }}</span>
+            <span class="v3_755">{{ predictions[8].name }}</span>
+            <span class="v3_756">{{ predictions[8].grade }}%</span>
+            <div class="v3_757"><div class="v3_758" style="width: {{ predictions[8].grade }}% !important;"></div></div>
+          </div>
+        </div>
+
+        <div class="v3_759">
+          <div class="v3_760"><div class="v3_761"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- القائمة الجانبية -->
+  <div class="v3_158">
+    <div class="v3_159">
+      <div class="v3_160"><div class="v3_161"><div class="v3_162"></div></div></div>
+      <div class="v3_163"><span class="v3_164">UNIVERSITY ANALYTICS</span><span class="v3_165">Academic Forecast</span></div>
+    </div>
+    <div class="v3_166">
+      <div class="v3_167"><span class="v3_168">WORKSPACE</span></div>
+      <div class="v3_169"><div class="v3_170"><div class="v3_171"></div></div><span class="v3_172">Dashboard</span></div>
+      <div class="v3_173"><div class="v3_174"><div class="v3_175"></div></div><span class="v3_176">Student Records</span></div>
+      <div class="v3_177 clickable" onclick="window.location.href='/'"><div class="v3_178"><div class="v3_179"></div></div><span class="v3_180">Student Data Entry</span></div>
+      <div class="v3_181"><div class="v3_182"><div class="v3_183"></div></div><span class="v3_184">Prediction Results</span><div class="v3_185"></div></div>
+    </div>
+    <div class="v3_186"></div>
+    <div class="v3_187">
+      <div class="v3_188"><div class="v3_189"><div class="v3_190"></div></div></div>
+      <div class="v3_191"><span class="v3_192">Academic Supervisor</span><span class="v3_193">Academic Affairs</span></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
