@@ -2,12 +2,143 @@
 <html>
 <head>
   <meta charset="utf-8" />
-  <link href="https://fonts.googleapis.com/css?family=Inter&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css?family=Inter:400,500,600,700&display=swap" rel="stylesheet" />
   <link href="{{ url_for('static', filename='results.css') }}" rel="stylesheet" />
   <title>Academic Forecast - Prediction Results</title>
   <style>
     .clickable { cursor: pointer; }
     .clickable:hover { opacity: 0.85; }
+
+    /* زر التبديل بين درجات المقررات والمعدل التراكمي */
+    .view-toggle {
+      position: absolute;
+      left: 340px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: inline-flex;
+      background: #eef2f7;
+      border-radius: 10px;
+      padding: 4px;
+      gap: 4px;
+      z-index: 20;
+      font-family: 'Inter', sans-serif;
+    }
+    .toggle-btn {
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .toggle-btn.active {
+      background: #1B365D;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(27, 54, 93, 0.25);
+    }
+    .toggle-btn:not(.active):hover {
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+
+    /* واجهة عرض المعدل التراكمي */
+    .gpa-panel {
+      position: absolute;
+      top: 100px;
+      left: 28px;
+      right: 28px;
+      font-family: 'Inter', sans-serif;
+      z-index: 15;
+    }
+    .gpa-main-card {
+      background: linear-gradient(135deg, #162b4d 0%, #23477c 100%);
+      border-radius: 14px;
+      padding: 28px 32px;
+      color: #ffffff;
+      margin-bottom: 20px;
+    }
+    .gpa-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .gpa-kicker {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: #93c5fd;
+    }
+    .gpa-standing-pill {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+    .gpa-big-score {
+      font-size: 46px;
+      font-weight: 700;
+      line-height: 1.1;
+      margin-bottom: 18px;
+    }
+    .gpa-big-score span {
+      font-size: 20px;
+      font-weight: 400;
+      color: #bfdbfe;
+    }
+    .gpa-bar-track {
+      width: 100%;
+      height: 12px;
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .gpa-bar-fill {
+      height: 100%;
+      background: #60a5fa;
+      border-radius: 999px;
+    }
+    .gpa-bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+    .gpa-sub-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+    .gpa-sub-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 18px 22px;
+    }
+    .gpa-sub-label {
+      font-size: 12px;
+      color: #64748b;
+      margin-bottom: 6px;
+    }
+    .gpa-sub-value {
+      font-size: 24px;
+      font-weight: 700;
+      color: #1B365D;
+    }
+    .gpa-sub-note {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 4px;
+    }
   </style>
 </head>
 <body>
@@ -30,7 +161,7 @@
         <div class="v3_657">
           <span class="v3_658">ACADEMIC FORECAST</span>
           <span class="v3_659">Prediction Results</span>
-          <span class="v3_660">Review {{ model_label }} grade estimates for nine Computing courses.</span>
+          <span class="v3_660">Review {{ model_label }} grade estimates for nine Computing courses and predicted Cumulative GPA.</span>
         </div>
         <!-- زر الرجوع لتعديل الدرجات -->
         <div class="v3_661 clickable" onclick="window.location.href='/'">
@@ -70,88 +201,126 @@
         <div class="v3_684">
           <div class="v3_685">
             <div class="v3_686">
-              <span class="v3_687">Predicted course grades</span>
-              <span class="v3_688">Computing Courses · {{ model_label }} estimates</span>
+              <span class="v3_687" id="card-title">Predicted course grades</span>
+              <span class="v3_688" id="card-subtitle">Computing Courses · {{ model_label }} estimates</span>
             </div>
-            <div class="v3_689"><span class="v3_690">9 courses</span></div>
-          </div>
-          <div class="v3_691">
-            <span class="v3_692">Course code</span>
-            <span class="v3_693">Course name</span>
-            <span class="v3_694">Predicted grade</span>
-            <span class="v3_695">Grade scale (0–100%)</span>
-          </div>
-          <div class="v3_696"></div>
 
-          <div class="v3_697">
-            <span class="v3_698">{{ predictions[0].code }}</span>
-            <span class="v3_699">{{ predictions[0].name }}</span>
-            <span class="v3_700">{{ predictions[0].grade }}%</span>
-            <div class="v3_701"><div class="v3_702" style="width: {{ predictions[0].grade }}% !important;"></div></div>
-          </div>
-          <div class="v3_703"></div>
+            <!-- زر التبديل بين الدرجات والمعدل -->
+            <div class="view-toggle">
+              <button type="button" id="btn-grades" class="toggle-btn active" onclick="switchView('grades')">
+                Course Grades
+              </button>
+              <button type="button" id="btn-gpa" class="toggle-btn" onclick="switchView('gpa')">
+                Cumulative GPA
+              </button>
+            </div>
 
-          <div class="v3_704">
-            <span class="v3_705">{{ predictions[1].code }}</span>
-            <span class="v3_706">{{ predictions[1].name }}</span>
-            <span class="v3_707">{{ predictions[1].grade }}%</span>
-            <div class="v3_708"><div class="v3_709" style="width: {{ predictions[1].grade }}% !important;"></div></div>
+            <div class="v3_689"><span class="v3_690" id="card-pill">9 courses</span></div>
           </div>
-          <div class="v3_710"></div>
 
-          <div class="v3_711">
-            <span class="v3_712">{{ predictions[2].code }}</span>
-            <span class="v3_713">{{ predictions[2].name }}</span>
-            <span class="v3_714">{{ predictions[2].grade }}%</span>
-            <div class="v3_715"><div class="v3_716" style="width: {{ predictions[2].grade }}% !important;"></div></div>
+          <!-- العرض 1: جدول درجات المقررات التسعة -->
+          <div id="courses-view">
+            <div class="v3_691">
+              <span class="v3_692">Course code</span>
+              <span class="v3_693">Course name</span>
+              <span class="v3_694">Predicted grade</span>
+              <span class="v3_695">Grade scale (0–100%)</span>
+            </div>
+            <div class="v3_696"></div>
+
+            <div class="v3_697">
+              <span class="v3_698">{{ predictions[0].code }}</span>
+              <span class="v3_699">{{ predictions[0].name }}</span>
+              <span class="v3_700">{{ predictions[0].grade }}%</span>
+              <div class="v3_701"><div class="v3_702" style="width: {{ predictions[0].grade }}% !important;"></div></div>
+            </div>
+            <div class="v3_703"></div>
+
+            <div class="v3_704">
+              <span class="v3_705">{{ predictions[1].code }}</span>
+              <span class="v3_706">{{ predictions[1].name }}</span>
+              <span class="v3_707">{{ predictions[1].grade }}%</span>
+              <div class="v3_708"><div class="v3_709" style="width: {{ predictions[1].grade }}% !important;"></div></div>
+            </div>
+            <div class="v3_710"></div>
+
+            <div class="v3_711">
+              <span class="v3_712">{{ predictions[2].code }}</span>
+              <span class="v3_713">{{ predictions[2].name }}</span>
+              <span class="v3_714">{{ predictions[2].grade }}%</span>
+              <div class="v3_715"><div class="v3_716" style="width: {{ predictions[2].grade }}% !important;"></div></div>
+            </div>
+            <div class="v3_717"></div>
+
+            <div class="v3_718">
+              <span class="v3_719">{{ predictions[3].code }}</span>
+              <span class="v3_720">{{ predictions[3].name }}</span>
+              <span class="v3_721">{{ predictions[3].grade }}%</span>
+              <div class="v3_722"><div class="v3_723" style="width: {{ predictions[3].grade }}% !important;"></div></div>
+            </div>
+            <div class="v3_724"></div>
+
+            <div class="v3_725">
+              <span class="v3_726">{{ predictions[4].code }}</span>
+              <span class="v3_727">{{ predictions[4].name }}</span>
+              <span class="v3_728">{{ predictions[4].grade }}%</span>
+              <div class="v3_729"><div class="v3_730" style="width: {{ predictions[4].grade }}% !important;"></div></div>
+            </div>
+            <div class="v3_731"></div>
+
+            <div class="v3_732">
+              <span class="v3_733">{{ predictions[5].code }}</span>
+              <span class="v3_734">{{ predictions[5].name }}</span>
+              <span class="v3_735">{{ predictions[5].grade }}%</span>
+              <div class="v3_736"><div class="v3_737" style="width: {{ predictions[5].grade }}% !important;"></div></div>
+            </div>
+            <div class="v3_738"></div>
+
+            <div class="v3_739">
+              <span class="v3_740">{{ predictions[6].code }}</span>
+              <span class="v3_741">{{ predictions[6].name }}</span>
+              <span class="v3_742">{{ predictions[6].grade }}%</span>
+              <div class="v3_743"><div class="v3_744" style="width: {{ predictions[6].grade }}% !important;"></div></div>
+            </div>
+            <div class="v3_745"></div>
+
+            <div class="v3_746">
+              <span class="v3_747">{{ predictions[7].code }}</span>
+              <span class="v3_748">{{ predictions[7].name }}</span>
+              <span class="v3_749">{{ predictions[7].grade }}%</span>
+              <div class="v3_750"><div class="v3_751" style="width: {{ predictions[7].grade }}% !important;"></div></div>
+            </div>
+            <div class="v3_752"></div>
+
+            <div class="v3_753">
+              <span class="v3_754">{{ predictions[8].code }}</span>
+              <span class="v3_755">{{ predictions[8].name }}</span>
+              <span class="v3_756">{{ predictions[8].grade }}%</span>
+              <div class="v3_757"><div class="v3_758" style="width: {{ predictions[8].grade }}% !important;"></div></div>
+            </div>
           </div>
-          <div class="v3_717"></div>
 
-          <div class="v3_718">
-            <span class="v3_719">{{ predictions[3].code }}</span>
-            <span class="v3_720">{{ predictions[3].name }}</span>
-            <span class="v3_721">{{ predictions[3].grade }}%</span>
-            <div class="v3_722"><div class="v3_723" style="width: {{ predictions[3].grade }}% !important;"></div></div>
-          </div>
-          <div class="v3_724"></div>
+          <!-- العرض 2: المعدل التراكمي المتوقع -->
+          <div id="gpa-view" class="gpa-panel" style="display: none;">
+            <div class="gpa-main-card">
+              <div class="gpa-header-row">
+                <span class="gpa-kicker">Predicted Cumulative GPA (Optimized Neural Network)</span>
+                <span class="gpa-standing-pill">{{ gpa_standing }}</span>
+              </div>
+              <div class="gpa-big-score">
+                {{ "%.2f"|format(predicted_gpa) }} <span>/ 5.00</span>
+              </div>
+              <div class="gpa-bar-track">
+                <div class="gpa-bar-fill" style="width: {{ gpa_percent }}%;"></div>
+              </div>
+              <div class="gpa-bar-meta">
+                <span>0.00</span>
+                <span>{{ gpa_percent }}% of maximum GPA</span>
+                <span>5.00</span>
+              </div>
+            </div>
 
-          <div class="v3_725">
-            <span class="v3_726">{{ predictions[4].code }}</span>
-            <span class="v3_727">{{ predictions[4].name }}</span>
-            <span class="v3_728">{{ predictions[4].grade }}%</span>
-            <div class="v3_729"><div class="v3_730" style="width: {{ predictions[4].grade }}% !important;"></div></div>
-          </div>
-          <div class="v3_731"></div>
-
-          <div class="v3_732">
-            <span class="v3_733">{{ predictions[5].code }}</span>
-            <span class="v3_734">{{ predictions[5].name }}</span>
-            <span class="v3_735">{{ predictions[5].grade }}%</span>
-            <div class="v3_736"><div class="v3_737" style="width: {{ predictions[5].grade }}% !important;"></div></div>
-          </div>
-          <div class="v3_738"></div>
-
-          <div class="v3_739">
-            <span class="v3_740">{{ predictions[6].code }}</span>
-            <span class="v3_741">{{ predictions[6].name }}</span>
-            <span class="v3_742">{{ predictions[6].grade }}%</span>
-            <div class="v3_743"><div class="v3_744" style="width: {{ predictions[6].grade }}% !important;"></div></div>
-          </div>
-          <div class="v3_745"></div>
-
-          <div class="v3_746">
-            <span class="v3_747">{{ predictions[7].code }}</span>
-            <span class="v3_748">{{ predictions[7].name }}</span>
-            <span class="v3_749">{{ predictions[7].grade }}%</span>
-            <div class="v3_750"><div class="v3_751" style="width: {{ predictions[7].grade }}% !important;"></div></div>
-          </div>
-          <div class="v3_752"></div>
-
-          <div class="v3_753">
-            <span class="v3_754">{{ predictions[8].code }}</span>
-            <span class="v3_755">{{ predictions[8].name }}</span>
-            <span class="v3_756">{{ predictions[8].grade }}%</span>
-            <div class="v3_757"><div class="v3_758" style="width: {{ predictions[8].grade }}% !important;"></div></div>
+            <div class="gpa-sub-grid">
           </div>
         </div>
 
@@ -182,5 +351,35 @@
     </div>
   </div>
 </div>
+
+<script>
+  function switchView(view) {
+    const coursesView = document.getElementById('courses-view');
+    const gpaView = document.getElementById('gpa-view');
+    const btnGrades = document.getElementById('btn-grades');
+    const btnGpa = document.getElementById('btn-gpa');
+    const cardTitle = document.getElementById('card-title');
+    const cardSubtitle = document.getElementById('card-subtitle');
+    const cardPill = document.getElementById('card-pill');
+
+    if (view === 'gpa') {
+      coursesView.style.display = 'none';
+      gpaView.style.display = 'block';
+      btnGrades.classList.remove('active');
+      btnGpa.classList.add('active');
+      cardTitle.textContent = 'Predicted Cumulative GPA';
+      cardSubtitle.textContent = 'Overall GPA · Optimized Neural Network (MLP)';
+      cardPill.textContent = 'Scale 0–5.00';
+    } else {
+      coursesView.style.display = 'block';
+      gpaView.style.display = 'none';
+      btnGrades.classList.add('active');
+      btnGpa.classList.remove('active');
+      cardTitle.textContent = 'Predicted course grades';
+      cardSubtitle.textContent = 'Computing Courses · {{ model_label }} estimates';
+      cardPill.textContent = '9 courses';
+    }
+  }
+</script>
 </body>
 </html>
