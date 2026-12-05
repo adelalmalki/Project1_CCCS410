@@ -16,6 +16,6 @@ The repository includes the project notebooks, trained predictive models, and an
 ├── models/           # Serialized pre-trained models used by the web demo
 ├── templates/        # HTML templates for the web interface
 ├── static/           # CSS stylesheets and frontend assets
-├── app.py            # Flask web application for running the live demo
+├── demo.ipynb            # Flask web application for running the live demo
 ├── requirements.txt  # Python dependencies
 └── README.md
