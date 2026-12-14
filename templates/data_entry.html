@@ -6,7 +6,7 @@
   <link href="{{ url_for('static', filename='main.css') }}" rel="stylesheet" />
   <title>Academic Forecast - Student Data Entry</title>
   <style>
-    /* تفعيل الكتابة داخل حقول Figma دون تغيير شكلها */
+  
     .figma-input {
       border: none;
       outline: none;
@@ -18,7 +18,7 @@
     .figma-input::placeholder {
       color: #9ca3af;
     }
-    /* تنسيق نافذة عرض نتائج التنبؤ */
+	
     .modal-overlay {
       display: none;
       position: fixed;
@@ -201,7 +201,7 @@
               <div class="v3_643"><span class="v3_644">2</span></div>
               <div class="v3_645">
                 <span class="v3_646">Check both English grades</span>
-                <span class="v3_647">Enter an ELPR_101 and an ELPR_102 grade from 0 to 100.</span>
+                <span class="v3_647">Enter an ELPR_101 and an ELPR_102 grade from 60 to 100.</span>
               </div>
             </div>
           </div>
@@ -233,6 +233,12 @@
 </div>
 
 <script>
+  function clearForm() {
+    document.getElementById("student_id").value = "";
+    document.getElementById("elpr_101").value = "";
+    document.getElementById("elpr_102").value = "";
+  }
+
   function submitForm() {
     const student_id = document.getElementById("student_id").value.trim();
     const raw_101 = document.getElementById("elpr_101").value.trim();
