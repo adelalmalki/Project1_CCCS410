@@ -1,7 +1,7 @@
 # Analyzing the Impact of English Language Proficiency on Computer Science Students' Academic Performance Using AI-Based Predictive Models
 
-** Course:** CCCS410 — Graduation Project 1  
-** Institution:** University of Jeddah
+**Course:** CCCS410 — Graduation Project 1  
+**Institution:** University of Jeddah
 
 
 ## Project Overview
